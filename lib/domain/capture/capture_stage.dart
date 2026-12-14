@@ -1,0 +1,1 @@
+enum CaptureStage { live, pickRegion, processing, inlineResult }

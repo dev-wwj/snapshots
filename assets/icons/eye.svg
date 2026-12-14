@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Resources / Icon / eye">
+<!-- 睁眼：巩膜轮廓 + 瞳孔 -->
+<path id="Vector" d="M2 10C5.5 4.5 14.5 4.5 18 10C14.5 15.5 5.5 15.5 2 10Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#000000"/>
+<path id="Vector-2" d="M10 12.25C8.62 12.25 7.75 11.38 7.75 10C7.75 8.62 8.62 7.75 10 7.75C11.38 7.75 12.25 8.62 12.25 10C12.25 11.38 11.38 12.25 10 12.25Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#000000"/>
+</g>
+</svg>

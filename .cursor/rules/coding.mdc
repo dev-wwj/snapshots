@@ -1,0 +1,22 @@
+---
+description: 按组件开发，颜色和文案不写死在界面里
+alwaysApply: true
+---
+
+# 编码
+
+- 一个公开组件一个文件。
+- 功能页面放在 `lib/presentation/features/<feature>/`；跨功能复用组件放在 `lib/presentation/shared/`；壳与导航放在 `lib/presentation/shell/`。
+- 领域类型放在 `lib/domain/`；可变引擎与 IO 放在 `lib/data/`；`@riverpod` 放在 `lib/application/providers/`。
+- 颜色从 `AppPalette` 读：`context.palette`。组件里不写 `Color(0x…)`，色值只放在 `lib/theme/`。
+- 图标用 `SspIcon` 和 `IconTone`，色调跟当前色板走。
+- 用户可见的文案放 `lib/l10n/app_zh.arb` 和 `app_en.arb`，代码里用 `context.l10n`。
+- 新界面先在 Penpot 的 `05 页面` 有对应稿，再写 widget。采集框和扫描必须同时处理浅色和深色。
+- 界面用 `ConsumerWidget` / `ref.watch` / `ref.read`；不要新增 `InheritedNotifier` 式全局 Store。
+- 改 `@riverpod` 后运行 `dart run build_runner build --delete-conflicting-outputs`；`*.g.dart` 不提交，由 CI 生成。
+
+```dart
+// 用当前主题，而不是固定色
+final colors = context.palette;
+return ColoredBox(color: colors.canvas);
+```

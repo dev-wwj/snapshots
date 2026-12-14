@@ -1,0 +1,67 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+Thumbs.db
+*.orig
+
+# IntelliJ / Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code (uncomment if launch/tasks stay local only)
+# .vscode/
+
+# Flutter / Dart / Pub
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+/coverage/
+pubspec_overrides.yaml
+
+# Riverpod / build_runner（CI 与本地改 @riverpod 后生成，不提交）
+**/*.g.dart
+
+# Symbolication / obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android
+/android/app/debug
+/android/app/profile
+/android/app/release
+**/*.jks
+**/*.keystore
+
+# Widget Preview
+.widget_preview/
+
+# Local secrets & env
+.env
+.env.*
+!.env.example
+
+# FVM
+.fvm/
+
+# Distribution artifacts (accidental root dumps)
+*.apk
+*.aab
+*.ipa
