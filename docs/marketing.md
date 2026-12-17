@@ -16,6 +16,22 @@
 
 Play 简短说明（80 字以内）：在本机拍摄证件和车牌，识别结果不上传。
 
+## 推广文本
+
+App Store 推广文本，170 字以内，不随版本审核，可随时改。不要写成云同步或识别一定准确。
+
+中文：在这台设备上拍摄证件、文件和车牌。识别在本机完成，照片和文字不上传。没有账号，可以随时删除一条记录。
+
+英文：Photograph documents and plates on this device. Recognized text stays here. Photos are not uploaded. No account, and you can delete a record at any time.
+
+## 关键词
+
+中文（100 字以内，逗号后不加空格）：证件,车牌,扫描,护照,驾照,识别
+
+英文不要重复名称和副标题里已有的 Snap、OCR、organize、Snapshot。填英文语言的关键词栏：
+
+document,id,passport,driver,license,plate,scan,receipt,card,offline,privacy,text,photo,local
+
 ## 可以写
 
 - 拍摄证件、文件和车牌，也可以从相册选一张已有的图。

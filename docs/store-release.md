@@ -16,29 +16,7 @@ keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -vali
 
 ## 隐私政策
 
-托管下面全文，把网址填进两个商店。支持页和版权文案见 [support.md](support.md)、[copyright.md](copyright.md)。
-
-### 中文
-
-随手拍把拍摄的照片和识别出的文字只保存在这台设备上。
-
-- 相机用于拍摄证件、文件和车牌。相册用于选择已有图片，以及在你确认后保存裁剪图。
-- 识别在设备上完成，照片和识别结果不会上传。
-- 没有账号，没有广告，也不做跨应用追踪。
-- 分享由你发起，内容只交给你选中的本机应用。
-- 你可以在记录里删除照片和识别结果。卸载应用会一并删除仍留在应用内的数据；已经保存到系统相册的图片由系统相册管理。
-- 界面字体随安装包提供，正式版不为此联网。
-
-### English
-
-Easy Snapshot keeps the photos you take and the text it recognizes on this device.
-
-- The camera is used to photograph documents and plates. The photo library is used to pick an existing picture and, when you confirm, to save a cropped image.
-- Recognition runs on the device. Photos and recognized text are not uploaded.
-- There is no account, no advertising, and no cross-app tracking.
-- Sharing happens only when you start it, and only to an app you choose on this device.
-- You can delete a record, including its photo and recognized text. Uninstalling the app deletes data still stored inside it. Pictures already saved to the system library stay with that library.
-- The interface fonts are included in the app. The release build does not download them.
+全文在 [privacy.md](privacy.md)。把该页发布到 https，把网址填进两个商店。支持页和版权文案见 [support.md](support.md)、[copyright.md](copyright.md)。
 
 ## App Store
 
@@ -53,6 +31,9 @@ Easy Snapshot keeps the photos you take and the text it recognizes on this devic
 | 英文名 | Easy Snapshot |
 | 类别 | 工具 |
 | 关键词 | 证件,车牌,扫描,护照,驾照,识别 |
+| 英文关键词 | document,id,passport,driver,license,plate,scan,receipt,card,offline,privacy,text,photo,local |
+| 推广文本 | 在这台设备上拍摄证件、文件和车牌。识别在本机完成，照片和文字不上传。没有账号，可以随时删除一条记录。 |
+| 英文推广文本 | Photograph documents and plates on this device. Recognized text stays here. Photos are not uploaded. No account, and you can delete a record at any time. |
 | 版权 | Copyright © 2026 fydd. All rights reserved. |
 | 支持网址 | 发布 [support.md](support.md) 后的 https 地址 |
 | 年龄分级 | 没有不受限网页、没有用户生成内容的公开分享、没有赌博。按问卷选 4+ |
@@ -143,7 +124,7 @@ dart run test/dev/flatten_store_pngs.dart
 
 ## 还要你本人填写
 
-- 隐私政策的公开网址
+- 把 [privacy.md](privacy.md) 发布出去之后的隐私政策网址
 - 把 [support.md](support.md) 发布出去之后的支持网址
 - Play 置顶大图 1024 × 500
 - 本机的 `android/key.properties` 与上传密钥

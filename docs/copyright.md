@@ -28,9 +28,11 @@ macOS 关于框使用同一句英文：
 
 ## 支持网址
 
-把 [support.md](support.md) 发布到一个 https 地址，把该地址填进：
+把 [support.md](support.md) 和 [privacy.md](privacy.md) 各发布到一个 https 地址。支持页地址填进：
 
 - App Store Connect 的支持网址
 - Play 管理中心的网站或支持网址
+
+隐私政策页的地址填进两个商店的隐私政策网址。
 
 页面上的联系邮箱是 `fyddwwj@hotmail.com`。仓库里还没有这个网址。

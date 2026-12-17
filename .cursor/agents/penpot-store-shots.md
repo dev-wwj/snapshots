@@ -7,9 +7,9 @@ description: 用 Penpot 导出 App Store 和 Play 截图。用户要商店截图
 
 ## 稿从哪来
 
-- iPhone：`05 页面` 的浅色稿。主路径四张：拍摄证件、记录、记录详情、设置。
-- iPhone Duo：`08 页面-iPhone Duo`。外屏用 `外屏 /` 竖屏稿，内屏用 `内屏 /` 横屏稿。不要把手机稿拉宽冒充 Duo。
-- iPad：`07 页面-iPad` 的同一条主路径（834×1194，左侧导航轨）。不要把手机底栏稿拉宽冒充 iPad。
+- iPhone：`05 页面` 的浅色稿。主路径四张：拍摄证件、记录、记录详情、设置。英文导出用 `export / en / iphone / 01-capture` 等（由中文 `export / iphone /` 克隆并换成 `app_en.arb` 文案）。
+- iPhone Duo：`08 页面-iPhone Duo`。外屏用 `外屏 /` 竖屏稿，内屏用 `内屏 /` 横屏稿。英文用 `export / en / duo-outer /`、`export / en / duo-inner /`。不要把手机稿拉宽冒充 Duo。
+- iPad：`07 页面-iPad` 的同一条主路径（834×1194，左侧导航轨）。英文用 `export / en / ipad /`。不要把手机底栏稿拉宽冒充 iPad。
 - 色只用 `01 主题` 已有令牌。采集区用 camera 令牌。
 - 每张设备截图都要有系统状态栏（时间 9:41、信号、电池）。iPhone 含灵动岛区域和底部横条。iPad 用较矮的状态栏。PNG 不留透明通道，底色用 canvas `#F4F7F6`。
 - 图内不要写长说明。短标题若要上图，只用已有文案「随手拍摄，OCR 整理资料」。每张的显示名称写进导出说明，不画进界面：
@@ -20,7 +20,7 @@ description: 用 Penpot 导出 App Store 和 Play 截图。用户要商店截图
 
 ## 导出尺寸
 
-写到 `docs/store-screenshots/`，文件名沿用现有目录：
+写到 `docs/store-screenshots/`（中文）或 `docs/store-screenshots/en/`（英文），文件名沿用现有目录：
 
 | 目录或文件 | 像素 |
 | --- | --- |
@@ -29,6 +29,7 @@ description: 用 Penpot 导出 App Store 和 Play 截图。用户要商店截图
 | `iphone-duo/` 同名四张 | 1398×2034（`08` 外屏） |
 | `iphone-duo-inner/` 同名四张 | 2853×2007（`08` 内屏） |
 | `ipad-13/` 同名四张 | 2064×2752（内容用 iPad 稿，再缩放到这个像素） |
+| `en/` 下同名子目录 | 与上表相同像素 |
 | `play-phone/` 同名四张 | 1080×2400，状态栏用 Android |
 | `creative/search-results-zh.png` | 3840×2560（3:2） |
 | `creative/product-page-header-zh.png` | 3840×1646（21:9） |
