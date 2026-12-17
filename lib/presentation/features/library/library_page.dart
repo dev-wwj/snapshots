@@ -6,6 +6,10 @@ import 'package:snapshots/application/providers/record_store_provider.dart';
 import 'package:snapshots/l10n/l10n_lookup.dart';
 import 'package:snapshots/presentation/features/record/delete_record_dialog.dart';
 import 'package:snapshots/presentation/features/library/library_group_button.dart';
+import 'package:snapshots/presentation/features/library/library_split.dart';
+import 'package:snapshots/presentation/shell/app_form_factor.dart';
+import 'package:snapshots/presentation/shell/duo_hinge.dart';
+import 'package:snapshots/presentation/shell/duo_top_nav.dart';
 import 'package:snapshots/presentation/features/library/record_group_header.dart';
 import 'package:snapshots/presentation/features/library/record_groups.dart';
 import 'package:snapshots/presentation/shared/design_system/overview_header.dart';
@@ -17,7 +21,10 @@ import 'package:snapshots/theme/app_colors.dart';
 import 'package:snapshots/theme/app_text.dart';
 
 class LibraryPage extends ConsumerStatefulWidget {
-  const LibraryPage({super.key});
+  const LibraryPage({super.key, this.embedded = false});
+
+  /// List pane inside [LibrarySplit]. Skips wrapping another split.
+  final bool embedded;
 
   @override
   ConsumerState<LibraryPage> createState() => _LibraryPageState();
@@ -44,7 +51,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       l10n: l10n,
       customRatios: state.customRatios,
     );
-    return Column(
+    final list = Column(
       children: [
         OverviewHeader(
           title: l10n.libraryTitle,
@@ -52,7 +59,12 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            padding: EdgeInsets.fromLTRB(
+              widget.embedded ? 16 : 24,
+              8,
+              widget.embedded ? 16 : 24,
+              24,
+            ),
             children: [
               SearchField(onChanged: actions.setQuery),
               const SizedBox(height: 20),
@@ -130,5 +142,40 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         ),
       ],
     );
+    final factor = AppFormFactorScope.of(context);
+    if (!widget.embedded && factor == AppFormFactor.duoInner) {
+      return DuoHinge(
+        left: Column(
+          children: [
+            DuoTopNav(location: GoRouterState.of(context).uri.path),
+            Expanded(child: list),
+          ],
+        ),
+        right: ColoredBox(
+          color: context.palette.canvas,
+          child: Center(
+            child: Text(
+              l10n.librarySubtitle(state.records.length),
+              style: AppText.chinese(size: 14, color: context.palette.muted),
+            ),
+          ),
+        ),
+      );
+    }
+    if (!widget.embedded && factor == AppFormFactor.tablet) {
+      return LibrarySplit(
+        list: list,
+        detail: ColoredBox(
+          color: context.palette.surface,
+          child: Center(
+            child: Text(
+              l10n.librarySubtitle(state.records.length),
+              style: AppText.chinese(size: 14, color: context.palette.muted),
+            ),
+          ),
+        ),
+      );
+    }
+    return list;
   }
 }

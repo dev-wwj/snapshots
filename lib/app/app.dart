@@ -8,6 +8,8 @@ import '../application/providers/record_store_provider.dart';
 import '../application/providers/router_provider.dart';
 import '../application/record_store_state_ui.dart';
 import '../l10n/app_localizations.dart';
+import '../presentation/shell/app_form_factor.dart';
+import '../presentation/shell/tablet_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
@@ -17,7 +19,8 @@ class _SystemLocaleBinder extends ConsumerStatefulWidget {
   final Widget child;
 
   @override
-  ConsumerState<_SystemLocaleBinder> createState() => _SystemLocaleBinderState();
+  ConsumerState<_SystemLocaleBinder> createState() =>
+      _SystemLocaleBinderState();
 }
 
 class _SystemLocaleBinderState extends ConsumerState<_SystemLocaleBinder>
@@ -60,9 +63,7 @@ class SnapshotsApp extends ConsumerWidget {
     if (desktop != null) {
       return ProviderScope(
         overrides: [appDesktopProvider.overrideWithValue(desktop!)],
-        child: Consumer(
-          builder: (context, ref, _) => _appBody(ref, desktop!),
-        ),
+        child: Consumer(builder: (context, ref, _) => _appBody(ref, desktop!)),
       );
     }
     final bool effectiveDesktop = ref.watch(appDesktopProvider);
@@ -74,58 +75,45 @@ class SnapshotsApp extends ConsumerWidget {
     final store = ref.watch(recordStoreProvider);
     return _SystemLocaleBinder(
       child: MaterialApp.router(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      locale: locale ?? store.locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(AppPalette.light),
-      darkTheme: buildAppTheme(AppPalette.dark),
-      themeMode: store.themeMode,
-      routerConfig: router,
-      builder: (context, child) {
-        final palette = context.palette;
-        final media = MediaQuery.sizeOf(context);
-        final columnWidth = effectiveDesktop
-            ? media.width
-            : (media.width > 390 ? 390.0 : media.width);
-        return DesktopScope(
-          enabled: effectiveDesktop,
-          child: ColoredBox(
-            color: palette.frame,
-            child: Center(
-              child: SizedBox(
-                width: columnWidth,
-                height: media.height,
-                child: ColoredBox(
-                  color: palette.canvas,
-                  child: child ?? const SizedBox.shrink(),
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        locale: locale ?? store.locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(AppPalette.light),
+        darkTheme: buildAppTheme(AppPalette.dark),
+        themeMode: store.themeMode,
+        routerConfig: router,
+        builder: (context, child) {
+          final palette = context.palette;
+          final media = MediaQuery.sizeOf(context);
+          final factor = resolveAppFormFactor(
+            desktop: effectiveDesktop,
+            size: media,
+          );
+          final columnWidth =
+              factor == AppFormFactor.phone &&
+                  media.width > ShellLayout.phoneColumn
+              ? ShellLayout.phoneColumn
+              : media.width;
+          return AppFormFactorScope(
+            factor: factor,
+            child: ColoredBox(
+              color: palette.frame,
+              child: Center(
+                child: SizedBox(
+                  width: columnWidth,
+                  height: media.height,
+                  child: ColoredBox(
+                    color: palette.canvas,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
       ),
     );
   }
-}
-
-class DesktopScope extends InheritedWidget {
-  const DesktopScope({
-    super.key,
-    required this.enabled,
-    required super.child,
-  });
-
-  final bool enabled;
-
-  static bool of(BuildContext context) {
-    final scope = context.dependOnInheritedWidgetOfExactType<DesktopScope>();
-    return scope?.enabled ?? false;
-  }
-
-  @override
-  bool updateShouldNotify(DesktopScope oldWidget) =>
-      enabled != oldWidget.enabled;
 }

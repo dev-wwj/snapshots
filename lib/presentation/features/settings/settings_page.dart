@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:snapshots/domain/capture/capture_frames.dart';
 import 'package:snapshots/domain/store/record_store_state.dart';
@@ -8,6 +9,10 @@ import 'package:snapshots/l10n/app_localizations.dart';
 import 'package:snapshots/l10n/l10n_lookup.dart';
 import 'package:snapshots/theme/app_colors.dart';
 import 'package:snapshots/theme/app_text.dart';
+import 'package:snapshots/presentation/shell/app_form_factor.dart';
+import 'package:snapshots/presentation/shell/duo_hinge.dart';
+import 'package:snapshots/presentation/shell/duo_top_nav.dart';
+import 'package:snapshots/presentation/shell/tablet_content_frame.dart';
 import 'package:snapshots/presentation/shared/design_system/overview_header.dart';
 import 'package:snapshots/presentation/shared/design_system/preference_tile.dart';
 import 'package:snapshots/presentation/shared/design_system/promise_notice.dart';
@@ -25,7 +30,8 @@ class SettingsPage extends ConsumerWidget {
     final state = ref.watch(recordStoreProvider);
     final actions = ref.read(recordStoreProvider.notifier);
     final l10n = context.l10n;
-    return Column(
+    final page = TabletContentFrame(
+      child: Column(
       children: [
         OverviewHeader(
           title: l10n.settingsTitle,
@@ -118,6 +124,19 @@ class SettingsPage extends ConsumerWidget {
           ),
         ),
       ],
+      ),
+    );
+    if (AppFormFactorScope.of(context) != AppFormFactor.duoInner) {
+      return page;
+    }
+    return DuoHinge(
+      left: Column(
+        children: [
+          DuoTopNav(location: GoRouterState.of(context).uri.path),
+          Expanded(child: page),
+        ],
+      ),
+      right: const SizedBox.expand(),
     );
   }
 

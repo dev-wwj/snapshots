@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'font_gate_stub.dart' if (dart.library.io) 'font_gate_io.dart';
 
@@ -11,17 +10,10 @@ abstract final class AppText {
     Color? color,
     double? letterSpacing,
   }) {
-    final style = TextStyle(
-      fontSize: size,
-      fontWeight: weight,
-      height: height,
-      color: color,
-      letterSpacing: letterSpacing,
-    );
-    if (!allowGoogleFonts) return style;
-    return GoogleFonts.notoSansSc(
-      fontSize: size,
-      fontWeight: weight,
+    return _style(
+      family: 'Noto Sans SC',
+      size: size,
+      weight: weight,
       height: height,
       color: color,
       letterSpacing: letterSpacing,
@@ -35,15 +27,30 @@ abstract final class AppText {
     Color? color,
     double? letterSpacing,
   }) {
-    final style = TextStyle(
-      fontSize: size,
-      fontWeight: weight,
+    return _style(
+      family: 'Inter',
+      size: size,
+      weight: weight,
       height: height,
       color: color,
       letterSpacing: letterSpacing,
     );
-    if (!allowGoogleFonts) return style;
-    return GoogleFonts.inter(
+  }
+
+  static TextStyle _style({
+    required String family,
+    required double size,
+    required FontWeight weight,
+    double? height,
+    Color? color,
+    double? letterSpacing,
+  }) {
+    final bundled = useBundledFonts;
+    return TextStyle(
+      fontFamily: bundled ? family : null,
+      fontVariations: bundled
+          ? [FontVariation.weight(weight.value.toDouble())]
+          : null,
       fontSize: size,
       fontWeight: weight,
       height: height,

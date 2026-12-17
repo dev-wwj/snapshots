@@ -1,0 +1,12 @@
+# Cargokit reads this from the app root (it walks up from ios/ and macos/).
+#
+# Precompiled Rust libraries are the default when rustup is not installed.
+# Keep that explicit so a later rustup install does not switch this app to a
+# from-source build. tool/seed_cargokit_precompiled.sh copies
+# third_party/cargokit/super_native_extensions/<crate-hash>/ into Cargokit's
+# temp cache before the pod script. A slice that is already in that cache is
+# not downloaded from GitHub. A missing slice still is.
+#
+# Set this to false only when rustup is installed and you intend to compile
+# the crate. false ignores the vendored files.
+use_precompiled_binaries: true

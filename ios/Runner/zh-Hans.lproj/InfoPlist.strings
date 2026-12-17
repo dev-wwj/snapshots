@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "随手拍";
+"CFBundleName" = "随手拍";
+"NSCameraUsageDescription" = "随手拍需要使用相机拍摄资料，照片只保存在这台设备上。";
+"NSPhotoLibraryUsageDescription" = "随手拍需要从相册选择资料图片，照片只保存在这台设备上。";
+"NSPhotoLibraryAddUsageDescription" = "随手拍可将裁剪图保存到你的相册。";

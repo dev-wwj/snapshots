@@ -21,6 +21,7 @@ Future<void> initTestRepository() async {
 }
 
 Widget pumpableApp({
+  Key? key,
   Locale? locale,
   Locale systemLocale = const Locale('zh', 'CN'),
   bool? desktop,
@@ -29,6 +30,7 @@ Widget pumpableApp({
   PhotoPicker? pickPhoto,
 }) {
   return ProviderScope(
+    key: key,
     overrides: [
       systemLocaleProvider.overrideWithValue(systemLocale),
       recordRepositoryProvider.overrideWithValue(_testRepository),

@@ -12,15 +12,20 @@ bool get supportsCamera {
   };
 }
 
-/// macOS and Windows use the desktop shell and file picker, not the phone UI.
+/// macOS, Windows, and Linux use the desktop shell and file picker.
 bool get isDesktop {
   if (kIsWeb) return false;
-  return switch (defaultTargetPlatform) {
-    TargetPlatform.macOS || TargetPlatform.windows => true,
-    TargetPlatform.android ||
-    TargetPlatform.fuchsia ||
-    TargetPlatform.iOS ||
-    TargetPlatform.linux => false,
-  };
+  return isDesktopPlatform(defaultTargetPlatform);
 }
 
+/// Desktop shell for these operating systems. Web is excluded by [isDesktop].
+bool isDesktopPlatform(TargetPlatform platform) {
+  return switch (platform) {
+    TargetPlatform.linux ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => true,
+    TargetPlatform.android ||
+    TargetPlatform.fuchsia ||
+    TargetPlatform.iOS => false,
+  };
+}

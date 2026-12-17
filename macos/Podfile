@@ -35,8 +35,23 @@ target 'Runner' do
   end
 end
 
+# Place vendored Rust libraries where Cargokit looks before it tries GitHub.
+# See tool/seed_cargokit_precompiled.sh and cargokit_options.yaml.
+def prepend_cargokit_precompiled_seed(installer)
+  seed = 'sh "${PODS_ROOT}/../../tool/seed_cargokit_precompiled.sh"'
+  installer.pods_project.targets.each do |target|
+    target.shell_script_build_phases.each do |phase|
+      script = phase.shell_script
+      next if script.nil? || !script.include?('cargokit/build_pod.sh')
+      next if script.include?('seed_cargokit_precompiled.sh')
+      phase.shell_script = "#{seed}\n#{script}"
+    end
+  end
+end
+
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_macos_build_settings(target)
   end
+  prepend_cargokit_precompiled_seed(installer)
 end

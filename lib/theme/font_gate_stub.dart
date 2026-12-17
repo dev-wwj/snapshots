@@ -1,1 +1,3 @@
-bool get allowGoogleFonts => true;
+bool get useBundledFonts => true;
+
+bool get storeScreenshot => false;

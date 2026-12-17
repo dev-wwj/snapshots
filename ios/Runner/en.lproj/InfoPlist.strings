@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Easy Snapshot";
+"CFBundleName" = "Easy Snapshot";
+"NSCameraUsageDescription" = "Easy Snapshot uses the camera to photograph documents. Photos stay on this device.";
+"NSPhotoLibraryUsageDescription" = "Easy Snapshot needs to choose document photos from your library. Photos stay on this device.";
+"NSPhotoLibraryAddUsageDescription" = "Easy Snapshot can save the cropped photo to your library.";

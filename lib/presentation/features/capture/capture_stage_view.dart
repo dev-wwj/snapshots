@@ -72,14 +72,15 @@ class CaptureStageView extends StatelessWidget {
     return SizedBox(
       height: height,
       width: double.infinity,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
+      child: Container(
           decoration: BoxDecoration(
             color: colors.cameraSurface,
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: colors.captureBorder),
           ),
-          child: LayoutBuilder(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(19),
+            child: LayoutBuilder(
             builder: (context, constraints) {
               final view = Size(constraints.maxWidth, constraints.maxHeight);
               preview.viewSize = view;
@@ -151,8 +152,8 @@ class CaptureStageView extends StatelessWidget {
               );
             },
           ),
+          ),
         ),
-      ),
     );
   }
 
@@ -384,7 +385,11 @@ class _LiveCameraState extends State<_LiveCamera> {
   }
 
   Future<void> _open({CameraLensDirection prefer = CameraLensDirection.back}) async {
-    _cameras = await availableCameras();
+    try {
+      _cameras = await availableCameras();
+    } catch (_) {
+      return;
+    }
     if (!mounted || _cameras.isEmpty) return;
     _cameraIndex = _cameras.indexWhere((item) => item.lensDirection == prefer);
     if (_cameraIndex < 0) _cameraIndex = 0;

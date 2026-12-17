@@ -20,11 +20,17 @@ import 'package:snapshots/presentation/features/capture/capture_action.dart';
 import 'package:snapshots/presentation/features/capture/capture_slot.dart';
 import 'package:snapshots/presentation/features/capture/capture_stage_view.dart';
 import 'package:snapshots/presentation/features/capture/capture_status_bar.dart';
+
 import 'frame_tabs.dart';
 import 'shutter_button.dart';
+
 import 'package:snapshots/presentation/shared/design_system/privacy_notice.dart';
 import 'package:snapshots/presentation/shared/design_system/ssp_button.dart';
 import 'package:snapshots/presentation/shell/app_shell.dart';
+import 'package:snapshots/presentation/shell/app_form_factor.dart';
+import 'package:snapshots/presentation/shell/duo_hinge.dart';
+import 'package:snapshots/presentation/shell/duo_top_nav.dart';
+import 'package:snapshots/presentation/shell/tablet_scope.dart';
 
 /// Viewfinder, region adjust, and recognition on one preview.
 class CaptureSession extends ConsumerStatefulWidget {
@@ -85,9 +91,8 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
   Future<void> _copyLine(String text) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.copiedLine)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.copiedLine)));
   }
 
   void _syncStageFromStoreIfNeeded() {
@@ -135,7 +140,9 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
     if (!ok || !mounted) return;
     _offFlash();
     _adoptPhoto(ref.read(recordStoreProvider));
-    ref.read(captureControllerProvider.notifier).setStage(CaptureStage.pickRegion);
+    ref
+        .read(captureControllerProvider.notifier)
+        .setStage(CaptureStage.pickRegion);
   }
 
   Future<void> _shutter(RecordStore actions) async {
@@ -149,7 +156,9 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
     if (!mounted) return;
     _offFlash();
     _adoptPhoto(ref.read(recordStoreProvider));
-    ref.read(captureControllerProvider.notifier).setStage(CaptureStage.pickRegion);
+    ref
+        .read(captureControllerProvider.notifier)
+        .setStage(CaptureStage.pickRegion);
   }
 
   void _adoptPhoto(RecordStoreState store) {
@@ -157,16 +166,13 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
     final preview = ref.read(previewTransformProvider.notifier);
     preview.reset();
     preview.setImageSize(
-      Size(
-        (photo?.width ?? 0).toDouble(),
-        (photo?.height ?? 0).toDouble(),
-      ),
+      Size((photo?.width ?? 0).toDouble(), (photo?.height ?? 0).toDouble()),
     );
     ref.read(captureControllerProvider.notifier).setShownLines(0);
   }
 
   void _toggleFlash() {
-  final stage = ref.read(captureControllerProvider).stage;
+    final stage = ref.read(captureControllerProvider).stage;
     if (stage != CaptureStage.live) return;
     final capture = ref.read(captureControllerProvider.notifier);
     capture.setFlashOn(!ref.read(captureControllerProvider).flashOn);
@@ -213,8 +219,7 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
     final viewAspect = view.width > 0 && view.height > 0
         ? view.width / view.height
         : 1.0;
-    final corners =
-        previewEngine.imageCorners(_crop(store, viewAspect));
+    final corners = previewEngine.imageCorners(_crop(store, viewAspect));
     previewEngine.setLocked(true);
     captureNotifier.setStage(CaptureStage.processing);
     await Future.wait([
@@ -252,9 +257,9 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
       await actions.savePending(retainCapturePreview: true);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.recordSaveFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.recordSaveFailed)));
         captureNotifier.setStage(CaptureStage.inlineResult);
       }
       captureNotifier.setBusy(false);
@@ -282,9 +287,9 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.recordSaveFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.recordSaveFailed)));
       }
       previewEngine.setLocked(false);
       captureNotifier.setBusy(false);
@@ -310,7 +315,8 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
     final l10n = context.l10n;
     final stage = capture.stage;
     final photoLoading = store.pendingPhotoLoading;
-    final showTabs = widget.showTemplates &&
+    final showTabs =
+        widget.showTemplates &&
         !photoLoading &&
         (stage == CaptureStage.live || stage == CaptureStage.pickRegion);
     final statusLabel = switch (stage) {
@@ -320,27 +326,43 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
       _ => null,
     };
 
-    const chromeInset = 24.0;
-    const previewInset = chromeInset - kCapturePreviewBleed;
+    final factor = AppFormFactorScope.of(context);
+    final tablet = factor == AppFormFactor.tablet;
+    final duoOuter = factor == AppFormFactor.duoOuter;
+    final duoInner = factor == AppFormFactor.duoInner;
+    final chromeInset = duoOuter || duoInner
+        ? ShellLayout.duoOuterPadding
+        : 24.0;
+    final previewInset = duoOuter
+        ? chromeInset
+        : chromeInset - kCapturePreviewBleed;
+    final slotHeight = duoOuter
+        ? ShellLayout.duoOuterViewfinderHeight
+        : duoInner
+        ? ShellLayout.duoInnerViewfinderHeight
+        : kCaptureSlotHeight;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final scrollBottom =
-        24 + AppShell.barHeight + AppShell.barGap + bottomInset;
+    final pinLiveActions =
+        tablet &&
+        stage == CaptureStage.live &&
+        widget.allowCamera &&
+        supportsCamera;
+    final scrollBottom = pinLiveActions
+        ? 8.0
+        : tablet
+        ? 24 + bottomInset
+        : 24 + AppShell.barHeight + AppShell.barGap + bottomInset;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(top: 16, bottom: scrollBottom),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: previewInset),
+    final preview = Padding(
+            padding: EdgeInsets.symmetric(horizontal: previewInset),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final viewAspect =
-                    constraints.maxWidth / kCaptureSlotHeight;
+                final viewAspect = constraints.maxWidth / slotHeight;
                 final colors = context.palette;
                 return Stack(
                   children: [
                     CaptureStageView(
-                      height: kCaptureSlotHeight,
+                      height: slotHeight,
                       bytes: store.pendingPhoto?.bytes,
                       crop: _crop(store, viewAspect),
                       preview: previewEngine,
@@ -350,13 +372,16 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
                       imageQuad: store.imageQuad ?? const [],
                       ocrImageSpace: store.ocrImageSpace,
                       ocrCropOnImage: store.ocrCropOnImage,
-                      gestures: !previewLocked &&
+                      gestures:
+                          !previewLocked &&
                           (stage == CaptureStage.live ||
                               stage == CaptureStage.pickRegion),
-                      onCropChanged:
-                          previewLocked ? null : actions.setPendingCrop,
+                      onCropChanged: previewLocked
+                          ? null
+                          : actions.setPendingCrop,
                       liveCapture: stage == CaptureStage.live ? _live : null,
-                      flashControl: stage == CaptureStage.live &&
+                      flashControl:
+                          stage == CaptureStage.live &&
                           widget.allowCamera &&
                           supportsCamera &&
                           store.pendingPhoto?.bytes == null,
@@ -399,135 +424,224 @@ class _CaptureSessionState extends ConsumerState<CaptureSession> {
                 );
               },
             ),
+          );
+
+    if (duoInner) {
+      return DuoHinge(
+        left: Column(
+          children: [
+            DuoTopNav(location: GoRouterState.of(context).uri.path),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final frameWidth =
+                      constraints.maxWidth - ShellLayout.duoOuterPadding * 2;
+                  final width = frameWidth < ShellLayout.duoInnerViewfinderWidth
+                      ? frameWidth
+                      : ShellLayout.duoInnerViewfinderWidth;
+                  final height =
+                      constraints.maxHeight <
+                          ShellLayout.duoInnerViewfinderHeight
+                      ? constraints.maxHeight
+                      : ShellLayout.duoInnerViewfinderHeight;
+                  return Center(
+                    child: SizedBox(width: width, height: height, child: preview),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+        right: Padding(
+          padding: EdgeInsets.fromLTRB(chromeInset, 12, chromeInset, 16),
+          child: Column(
+            children: [
+              if (showTabs)
+                FrameTabs(onOpenCatalog: () => context.push('/frames'))
+              else if (statusLabel != null)
+                CaptureStatusBar(label: statusLabel),
+              const Spacer(),
+              _stageActions(actions, stage),
+              if (stage == CaptureStage.live) ...[
+                const SizedBox(height: kCaptureChromeGap),
+                PrivacyNotice(l10n.localOcrNotice),
+              ],
+            ],
           ),
+        ),
+      );
+    }
+
+    final stageColumn = SingleChildScrollView(
+      padding: EdgeInsets.only(top: 16, bottom: scrollBottom),
+      child: Column(
+        children: [
+          preview,
           if (showTabs || statusLabel != null) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: chromeInset),
+              padding: EdgeInsets.symmetric(horizontal: chromeInset),
               child: Column(
                 children: [
                   const SizedBox(height: kCaptureChromeGap),
                   if (showTabs)
-                    FrameTabs(
-                      onOpenCatalog: () => context.push('/frames'),
-                    )
+                    FrameTabs(onOpenCatalog: () => context.push('/frames'))
                   else
                     CaptureStatusBar(label: statusLabel!),
                 ],
               ),
             ),
           ],
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: chromeInset),
-            child: Column(
-              children: [
-                const SizedBox(height: kCaptureChromeGap),
-                switch (stage) {
-                  CaptureStage.live => widget.allowCamera && supportsCamera
-                      ? SizedBox(
-                          height: kCaptureActionRowHeight,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              CaptureAction(
-                                icon: 'images',
-                                label: l10n.album,
-                                onTap: () => _pick(actions, camera: false),
-                              ),
-                              ShutterButton(
-                                onTap: () => _shutter(actions),
-                              ),
-                              CaptureAction(
-                                icon: 'switch_camera',
-                                label: l10n.switchCamera,
-                                onTap: () => _live.flipCamera?.call(),
-                              ),
-                            ],
-                          ),
-                        )
-                      : SspButton(
-                          label: widget.allowCamera
-                              ? l10n.choosePhoto
-                              : l10n.desktopChoose,
-                          kind: SspButtonKind.primary,
-                          height: kCaptureButtonHeight,
-                          onPressed: () => _pick(actions, camera: false),
-                        ),
-                  CaptureStage.pickRegion => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SspButton(
-                          label: store.currentFrame.group.supportsOcr
-                              ? l10n.startRecognition
-                              : l10n.saveCrop,
-                          kind: SspButtonKind.primary,
-                          height: kCaptureButtonHeight,
-                          onPressed: () => store.currentFrame.group.supportsOcr
-                              ? _recognize(actions)
-                              : _saveCrop(actions),
-                        ),
-                        const SizedBox(height: kCaptureButtonGap),
-                        SspButton(
-                          label: l10n.reselectPhoto,
-                          height: kCaptureButtonHeight,
-                          onPressed: () => _reselect(actions),
-                        ),
-                      ],
-                    ),
-                  CaptureStage.processing => SspButton(
-                      label: l10n.cancelProcessing,
-                      height: kCaptureButtonHeight,
-                      onPressed: () {
-                        ref.read(captureControllerProvider.notifier)
-                          ..setCancel(true);
-                        ref.read(previewTransformProvider.notifier).setLocked(false);
-                        ref
-                            .read(captureControllerProvider.notifier)
-                            .setStage(CaptureStage.pickRegion);
-                      },
-                    ),
-                  CaptureStage.inlineResult => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SspButton(
-                          label: l10n.viewDetail,
-                          kind: SspButtonKind.primary,
-                          height: kCaptureButtonHeight,
-                          onPressed: () {
-                            final recordId = store.pendingResult?.id;
-                            if (recordId != null) {
-                              context.push('/records/$recordId');
-                            }
-                          },
-                        ),
-                        const SizedBox(height: kCaptureButtonGap),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: SspButton(
-                                label: l10n.reselectPhoto,
-                                height: kCaptureButtonHeight,
-                                onPressed: () => _reselect(actions),
-                              ),
-                            ),
-                            const SizedBox(width: kCaptureChromeGap),
-                            Expanded(
-                              child: SspButton(
-                                label: l10n.recognizeAgain,
-                                height: kCaptureButtonHeight,
-                                onPressed: () => _recognizeAgain(actions),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                },
+          if (!pinLiveActions)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: chromeInset),
+              child: Column(
+                children: [
+                  const SizedBox(height: kCaptureChromeGap),
+                  _stageActions(actions, stage),
                 if (stage == CaptureStage.live) ...[
                   const SizedBox(height: kCaptureChromeGap),
                   PrivacyNotice(l10n.localOcrNotice),
                 ],
               ],
             ),
+          ),
+        ],
+      ),
+    );
+    if (!tablet) return stageColumn;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: ShellLayout.captureColumn),
+        child: pinLiveActions
+            ? Column(
+                children: [
+                  Expanded(child: stageColumn),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      chromeInset,
+                      8,
+                      chromeInset,
+                      16 + bottomInset,
+                    ),
+                    child: Column(
+                      children: [
+                        PrivacyNotice(l10n.localOcrNotice),
+                        const SizedBox(height: kCaptureChromeGap),
+                        _liveActionRow(actions),
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            : stageColumn,
+      ),
+    );
+  }
+
+  Widget _stageActions(RecordStore actions, CaptureStage stage) {
+    final store = ref.read(recordStoreProvider);
+    final l10n = context.l10n;
+    return switch (stage) {
+      CaptureStage.live =>
+        widget.allowCamera && supportsCamera
+            ? _liveActionRow(actions)
+            : SspButton(
+                label: widget.allowCamera
+                    ? l10n.choosePhoto
+                    : l10n.desktopChoose,
+                kind: SspButtonKind.primary,
+                height: kCaptureButtonHeight,
+                onPressed: () => _pick(actions, camera: false),
+              ),
+      CaptureStage.pickRegion => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SspButton(
+            label: store.currentFrame.group.supportsOcr
+                ? l10n.startRecognition
+                : l10n.saveCrop,
+            kind: SspButtonKind.primary,
+            height: kCaptureButtonHeight,
+            onPressed: () => store.currentFrame.group.supportsOcr
+                ? _recognize(actions)
+                : _saveCrop(actions),
+          ),
+          const SizedBox(height: kCaptureButtonGap),
+          SspButton(
+            label: l10n.reselectPhoto,
+            height: kCaptureButtonHeight,
+            onPressed: () => _reselect(actions),
+          ),
+        ],
+      ),
+      CaptureStage.processing => SspButton(
+        label: l10n.cancelProcessing,
+        height: kCaptureButtonHeight,
+        onPressed: () {
+          ref.read(captureControllerProvider.notifier).setCancel(true);
+          ref.read(previewTransformProvider.notifier).setLocked(false);
+          ref
+              .read(captureControllerProvider.notifier)
+              .setStage(CaptureStage.pickRegion);
+        },
+      ),
+      CaptureStage.inlineResult => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SspButton(
+            label: l10n.viewDetail,
+            kind: SspButtonKind.primary,
+            height: kCaptureButtonHeight,
+            onPressed: () {
+              final recordId = store.pendingResult?.id;
+              if (recordId != null) {
+                context.push('/records/$recordId');
+              }
+            },
+          ),
+          const SizedBox(height: kCaptureButtonGap),
+          Row(
+            children: [
+              Expanded(
+                child: SspButton(
+                  label: l10n.reselectPhoto,
+                  height: kCaptureButtonHeight,
+                  onPressed: () => _reselect(actions),
+                ),
+              ),
+              const SizedBox(width: kCaptureChromeGap),
+              Expanded(
+                child: SspButton(
+                  label: l10n.recognizeAgain,
+                  height: kCaptureButtonHeight,
+                  onPressed: () => _recognizeAgain(actions),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    };
+  }
+
+  Widget _liveActionRow(RecordStore actions) {
+    final l10n = context.l10n;
+    return SizedBox(
+      height: kCaptureActionRowHeight,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          CaptureAction(
+            icon: 'images',
+            label: l10n.album,
+            onTap: () => _pick(actions, camera: false),
+          ),
+          ShutterButton(onTap: () => _shutter(actions)),
+          CaptureAction(
+            icon: 'switch_camera',
+            label: l10n.switchCamera,
+            onTap: () => _live.flipCamera?.call(),
           ),
         ],
       ),

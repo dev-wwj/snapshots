@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import 'package:snapshots/l10n/l10n_lookup.dart';
 import 'package:snapshots/theme/app_colors.dart';
+import 'package:snapshots/theme/font_gate_stub.dart'
+    if (dart.library.io) 'package:snapshots/theme/font_gate_io.dart';
+
 import 'navi_item.dart';
 
 class NaviBar extends StatelessWidget {
@@ -29,48 +32,57 @@ class NaviBar extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(32),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.navGlass,
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: colors.navGlassStroke),
-            ),
-            child: SizedBox(
-              height: 64,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: NaviItem(
-                      label: l10n.navRecords,
-                      icon: 'files',
-                      selected: location.startsWith('/library'),
-                      onTap: () => onSelect('/library'),
-                    ),
+        child: _barSurface(
+          colors: colors,
+          child: SizedBox(
+            height: 64,
+            child: Row(
+              children: [
+                Expanded(
+                  child: NaviItem(
+                    label: l10n.navRecords,
+                    icon: 'files',
+                    selected: location.startsWith('/library'),
+                    onTap: () => onSelect('/library'),
                   ),
-                  Expanded(
-                    child: NaviItem(
-                      label: l10n.navCapture,
-                      icon: 'scan',
-                      selected: location.startsWith('/capture'),
-                      onTap: () => onSelect('/capture'),
-                    ),
+                ),
+                Expanded(
+                  child: NaviItem(
+                    label: l10n.navCapture,
+                    icon: 'scan',
+                    selected: location.startsWith('/capture'),
+                    onTap: () => onSelect('/capture'),
                   ),
-                  Expanded(
-                    child: NaviItem(
-                      label: l10n.navSettings,
-                      icon: 'settings',
-                      selected: location.startsWith('/settings'),
-                      onTap: () => onSelect('/settings'),
-                    ),
+                ),
+                Expanded(
+                  child: NaviItem(
+                    label: l10n.navSettings,
+                    icon: 'settings',
+                    selected: location.startsWith('/settings'),
+                    onTap: () => onSelect('/settings'),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
+
+Widget _barSurface({required AppPalette colors, required Widget child}) {
+  final fill = DecoratedBox(
+    decoration: BoxDecoration(
+      color: colors.navGlass,
+      borderRadius: BorderRadius.circular(32),
+      border: Border.all(color: colors.navGlassStroke),
+    ),
+    child: child,
+  );
+  if (storeScreenshot) return fill;
+  return BackdropFilter(
+    filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+    child: fill,
+  );
 }

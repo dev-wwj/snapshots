@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:snapshots/domain/record/record_models.dart';
+
 import '../../presentation/features/capture/capture_page.dart';
 import '../../presentation/features/capture/desktop_capture_page.dart';
 import '../../presentation/features/frames/frame_catalog_page.dart';
@@ -10,7 +11,10 @@ import '../../presentation/features/library/library_page.dart';
 import '../../presentation/features/record/record_detail_page.dart';
 import '../../presentation/features/record/record_field_edit_page.dart';
 import '../../presentation/features/settings/settings_page.dart';
+
+import 'package:snapshots/presentation/shell/app_form_factor.dart';
 import 'package:snapshots/presentation/shell/app_shell.dart';
+
 import 'app_services_provider.dart';
 import 'record_store_provider.dart';
 
@@ -21,7 +25,7 @@ GoRouter goRouter(Ref ref) {
   final desktop = ref.watch(appDesktopProvider);
   final refresh = ValueNotifier<int>(0);
   ref.onDispose(refresh.dispose);
-  ref.listen(recordStoreProvider, (_, __) {
+  ref.listen(recordStoreProvider, (_, _) {
     refresh.value++;
   });
 
@@ -42,8 +46,9 @@ GoRouter goRouter(Ref ref) {
     GoRoute(
       path: '/records/:id/fields/:fieldKey',
       builder: (context, state) {
-        final fieldKey =
-            FieldKey.values.byName(state.pathParameters['fieldKey']!);
+        final fieldKey = FieldKey.values.byName(
+          state.pathParameters['fieldKey']!,
+        );
         return RecordFieldEditPage(
           recordId: state.pathParameters['id']!,
           fieldKey: fieldKey,
@@ -64,7 +69,9 @@ GoRouter goRouter(Ref ref) {
           GoRoute(
             path: '/capture',
             builder: (context, state) =>
-                desktop ? const DesktopCapturePage() : const CapturePage(),
+                AppFormFactorScope.of(context) == AppFormFactor.desktop
+                ? const DesktopCapturePage()
+                : const CapturePage(),
           ),
           GoRoute(
             path: '/library',
