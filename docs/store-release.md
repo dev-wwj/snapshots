@@ -2,7 +2,7 @@
 
 安装包里的名称、权限说明、隐私清单、包名和字体已经准备好。下面是填 App Store Connect 和 Play 后台时用的文案。商店截图由 `test/dev/store_screenshots_test.dart` 从真实界面导出，并加上与设备一致的系统状态栏（与 [App Store 素材规范](https://developer.apple.com/app-store/asset-best-practices/) 中「应用使用中」截图一致）；不要用纯设计稿冒充界面。
 
-版本以 `pubspec.yaml` 的 `1.0.0+26121701` 为准。构建号是 `yyMMdd` 加两位序号，当天从 `01` 起。iOS 包名 `com.fydd.camera`，Android 与 macOS 包名 `com.snapshots.snapshots`。两个包名第一次上传之后都不能改。
+版本以 `pubspec.yaml` 的 `1.0.0+26121702` 为准。构建号是 `yyMMdd` 加两位序号，当天从 `01` 起。iOS 包名 `com.fydd.camera`，Android 与 macOS 包名 `com.snapshots.snapshots`。两个包名第一次上传之后都不能改。
 
 ## 上传密钥
 
