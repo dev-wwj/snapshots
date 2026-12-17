@@ -58,6 +58,8 @@ Easy Snapshot keeps the photos you take and the text it recognizes on this devic
 | 年龄分级 | 没有不受限网页、没有用户生成内容的公开分享、没有赌博。按问卷选 4+ |
 | 出口合规 | 安装包已标记不使用非豁免加密，上传时选「否」 |
 
+对外短句和不能写的范围见 [marketing.md](marketing.md)。
+
 描述：
 
 随手拍用来拍摄证件、文件和车牌，并在这台设备上整理识别结果。
